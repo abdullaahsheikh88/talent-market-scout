@@ -51,10 +51,11 @@ def _normalise(raw: dict, country: str) -> Posting | None:
         description=_clean(raw.get("description")),
         salary_min=float(salary_min) if isinstance(salary_min, (int, float)) else None,
         salary_max=float(salary_max) if isinstance(salary_max, (int, float)) else None,
-        # Adzuna reports pay in the country's currency and annualised; it does not send
-        # a currency or period field, so we state the assumption instead of guessing per row.
+        # Adzuna sends no currency and no period, so we state the assumption once rather
+        # than guessing per row. salary_is_predicted tells us when the pay is an estimate.
         salary_currency=COUNTRY_CURRENCY.get(country.lower()),
         salary_period="year",
+        salary_predicted=str(raw.get("salary_is_predicted") or "0").strip() in {"1", "true", "True"},
         posted_date=_clean(raw.get("created"), 40) or None,
         url=_clean(raw.get("redirect_url"), 500) or None,
         source=f"adzuna:{country}",

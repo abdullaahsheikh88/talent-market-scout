@@ -62,10 +62,15 @@ def build_stats(
 
     assumptions = [
         "Salary figures are annualised: hourly rates at 2,080 hours a year, daily rates at 260 days.",
-        "Adzuna returns pay already annualised in the country's local currency; we never convert between currencies.",
+        "Adzuna's salary fields carry no period and no currency, so they are read as annual pay in the country's local currency; we never convert between currencies.",
         "Skills are counted once per posting, after merging spelling variants such as Postgres and PostgreSQL.",
         "Only postings returned by the jobs API are counted; nothing is scraped from sites that forbid it.",
     ]
+    if salary.excluded_predicted:
+        assumptions.append(
+            f"Pay disclosure counts only pay the employer stated. The API had estimated pay for "
+            f"{salary.excluded_predicted} postings and those are excluded from the disclosure share."
+        )
     if currency_note:
         assumptions.append(currency_note)
     if not ages:

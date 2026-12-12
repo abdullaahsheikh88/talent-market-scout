@@ -87,7 +87,13 @@ def salary_stats(postings: list[Posting], currency: str) -> SalaryStats:
     mids: list[float] = []
     other_currency = 0
     unparsed = 0
+    predicted = 0
     for posting in postings:
+        # Adzuna fills in an estimate when the employer states no pay. An estimate is
+        # not a disclosure, so it must not inflate the disclosure share.
+        if posting.salary_predicted and (posting.salary_min is not None or posting.salary_max is not None):
+            predicted += 1
+            continue
         pair = posting_salary(posting, currency)
         if pair is None:
             if posting.salary_min is None and posting.salary_max is None:
@@ -111,4 +117,5 @@ def salary_stats(postings: list[Posting], currency: str) -> SalaryStats:
         p75=round(percentile(mids, 0.75), 2) if mids else None,
         excluded_other_currency=other_currency,
         excluded_unparsed=unparsed,
+        excluded_predicted=predicted,
     )

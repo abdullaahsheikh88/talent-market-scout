@@ -35,6 +35,8 @@ Rules:
 - summary: 2 to 3 sentences on the market for this role in this place. No recommendations yet.
 - insights: 3 to 6 findings. Cover volume and recency, pay, pay disclosure, employers, and
   skills. One insight may be about what the data cannot show.
+- Disclosed pay means the employer stated it. Estimated pay is excluded from that count, so
+  do not describe an estimate as disclosed.
 - recommendations.job_title: the title to advertise, chosen from the titles that actually
   appear in the postings.
 - recommendations.salary_band: state the p25 to p75 range with the median, in the STATS

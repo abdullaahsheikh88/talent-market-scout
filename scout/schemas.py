@@ -75,6 +75,10 @@ class Posting(BaseModel):
     salary_max: float | None = None
     salary_currency: str | None = None
     salary_period: Period | None = None
+    salary_predicted: bool = Field(
+        default=False,
+        description="True when the API estimated the pay instead of the employer stating it",
+    )
     posted_date: str | None = None
     url: str | None = None
     source: str = "adzuna"
@@ -115,6 +119,7 @@ class SalaryStats(BaseModel):
     p75: float | None = None
     excluded_other_currency: int = 0
     excluded_unparsed: int = 0
+    excluded_predicted: int = 0
 
 
 class MarketStats(BaseModel):

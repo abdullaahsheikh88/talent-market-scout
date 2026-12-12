@@ -54,3 +54,11 @@ def test_single_sided_range_uses_the_side_it_has():
     stats = salary_stats([make(None, 1200000, pid="1")], "INR")
     assert stats.disclosed == 1
     assert stats.median == 1200000
+
+
+def test_estimated_pay_is_not_counted_as_disclosed():
+    estimated = make(900000, 900000, pid="2").model_copy(update={"salary_predicted": True})
+    stats = salary_stats([make(900000, 900000, pid="1"), estimated], "INR")
+    assert stats.disclosed == 1
+    assert stats.excluded_predicted == 1
+    assert stats.disclosure_share == 0.5
