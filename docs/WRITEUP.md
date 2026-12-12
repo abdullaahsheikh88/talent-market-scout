@@ -51,32 +51,54 @@ Three details make it behave:
 
 ## Failure modes
 
-> **WRITE THIS SECTION YOURSELF.** The assessment asks what the agent gets wrong and why,
-> honestly. Notes from the build, for you to check, cut down and put in your own words:
->
-> - The hiring outlook is a rule of thumb (demand volume plus pay spread). There is no
->   candidate-side data, so "Hard to fill" can be wrong. The rule is written down in
->   `confidence.py` and the model is allowed to disagree, and when it does the run notes say so.
-> - Pay disclosure is often thin, so a salary band can rest on a handful of postings. The
->   brief reports the disclosure share for exactly that reason.
-> - Skill extraction is a model reading of the description: the same skill named differently
->   in two postings can still split, and a skill implied by the title is not counted.
-> - Broadening the second time drops the city filter, which quietly changes the question
->   from "Bangalore" to "India". The brief says it broadened, but a reader can miss it.
-> - Agency reposts of one job count as separate postings, so demand can be overstated.
-> - Adzuna returns pay without a currency or period field. Assuming annual and local
->   currency is right almost always, and wrong quietly when it is not.
+The hiring outlook is the weakest thing in the brief. I built it as a rule over the two
+numbers I actually have: how many postings there are, and how widely pay varies. I have no
+data on how many candidates are out there, so "Hard to fill" really means "employers are
+paying a wide range", which is not the same thing. The rule sits in `confidence.py` so it
+can be argued with, and when the model overrules it the run notes say so.
+
+Pay disclosure is thin, and thin disclosure makes a salary band unreliable. On the keyless
+remote boards most postings state no pay at all, so a band can rest on three or four
+postings. The brief prints the disclosure share next to the band for that reason: I would
+rather show a weak band with its sample size than a confident one without.
+
+Skills are the model's reading of the description. It is told to count a skill once per
+posting, and variants are merged in code, so Postgres and PostgreSQL are one skill. But the
+same skill written two different ways can still split, and a skill the title implies but the
+ad never writes is not counted at all.
+
+The second broadening step drops the city and searches the country. That is a real change to
+the question, and a reader skimming the brief can miss it. The run notes say "broadened";
+it should probably say it louder.
+
+Dedupe is on the posting id, so the same job reposted by two agencies counts twice. I chose
+that over deduping on title plus company, because the other way silently merges two genuine
+openings at one employer into one and undercounts demand.
+
+Adzuna sends pay with no currency and no period, so I read it as annual pay in the local
+currency. That is right nearly always, and quietly wrong when it is not. I do exclude
+Adzuna's own estimated salaries from the disclosure count, because an estimate is not a
+disclosure.
 
 ## What's next
 
-> **WRITE THIS SECTION YOURSELF.** What you would build with more time, in your own words.
-> Candidates from the build, if you agree with any of them:
->
-> - A `Store` for long-term memory so a user's currency and seniority preferences carry
->   across runs (the stretch goal in the brief).
-> - A small web UI over the same graph, so the pause is a form rather than a terminal prompt.
-> - A second jobs source, to compare coverage and to keep working when one API rate-limits.
-> - An evaluation set: a handful of role-and-place pairs with hand-checked numbers, so
->   changes to the prompts can be measured instead of eyeballed.
-> - A salary model that separates contract rates from annual salaries instead of
->   annualising both into one median.
+In the order I would do them:
+
+A second paid source beside Adzuna, and a small comparison between the two. Coverage is the
+real weakness today: five keyless boards still give a thin sample, and for some roles almost
+no pay data.
+
+An evaluation set: ten role-and-place pairs where I have hand-checked the numbers, so a
+change to a prompt can be measured instead of eyeballed. Right now I judge output quality by
+reading it, which is exactly how a subtle regression gets in.
+
+A web UI over the same graph, so the clarifying pause is a form rather than a terminal
+prompt and a customer success manager could actually use it. The graph already pauses and
+resumes; what is missing is the surface.
+
+Long-term memory, the stretch goal in the brief: a LangGraph Store keyed by user, so the
+currency and seniority someone chose once are remembered instead of asked again.
+
+Contract rates separated from annual salaries. Today an hourly rate is annualised at 2,080
+hours and mixed into the same median, which is the wrong comparison in a contract-heavy
+market.
