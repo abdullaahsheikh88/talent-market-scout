@@ -119,14 +119,33 @@ pip install -r requirements.txt
 cp .env.example .env      # then fill it in
 ```
 
-You need two keys:
+You need one key, and a second one is optional:
 
 | Variable | Where it comes from |
 | --- | --- |
 | `OPENAI_API_KEY` | Any OpenAI account. `OPENAI_MODEL` defaults to `gpt-4o-mini`. |
-| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Free from https://developer.adzuna.com/ ("Create app"). |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Optional. Free from https://developer.adzuna.com/ ("Create app"). |
 
-Nothing else is needed. `.env` is gitignored and no key is ever written to a log.
+With Adzuna keys the agent searches Adzuna: a city and a country, structured pay. Without
+them it uses the keyless boards, and `SCOUT_JOBS_SOURCE` picks which one (default `auto`).
+`.env` is gitignored and no key is ever written to a log.
+
+### The job boards
+
+| Source | Key | Coverage | Pay data |
+| --- | --- | --- | --- |
+| Adzuna | free key | city and country, including India | good: structured, but excludes its own estimates from the disclosure count |
+| Remote OK | none | remote, latest 100 postings | some, in USD |
+| Remotive | none | remote, searchable | free-text, parsed when it is unambiguous |
+| Jobicy | none | remote, latest 50 postings | rarely |
+| Arbeitnow | none | mostly Germany and the EU, latest 300 | none |
+| Working Nomads | none | remote, latest listings | none |
+
+The five keyless boards answer "what does this role look like in the remote market". They
+cannot answer "how competitive is this in Bangalore", and they disclose pay far less often.
+The agent reports what it has and says what it could not get. Each posting keeps its
+original URL and its board name in `posting.source`, and the samples folder says which
+boards produced it.
 
 ## Run
 

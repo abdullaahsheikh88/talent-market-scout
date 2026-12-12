@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-REQUIRED = ("OPENAI_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY")
+REQUIRED = ("OPENAI_API_KEY",)
 
 
 class ConfigError(RuntimeError):
@@ -23,6 +23,7 @@ class Settings:
     adzuna_app_id: str
     adzuna_app_key: str
     model: str = "gpt-4o-mini"
+    jobs_source: str = "auto"
     default_country: str = "us"
     target_postings: int = 40
     max_postings: int = 120
@@ -46,6 +47,7 @@ class Settings:
             adzuna_app_id=os.environ["ADZUNA_APP_ID"],
             adzuna_app_key=os.environ["ADZUNA_APP_KEY"],
             model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            jobs_source=os.getenv("SCOUT_JOBS_SOURCE", "auto").lower(),
             default_country=os.getenv("SCOUT_DEFAULT_COUNTRY", "us").lower(),
             target_postings=int(os.getenv("SCOUT_TARGET_POSTINGS", "40")),
             max_postings=int(os.getenv("SCOUT_MAX_POSTINGS", "120")),
