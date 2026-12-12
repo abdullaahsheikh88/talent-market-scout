@@ -1,8 +1,10 @@
 """Run the agent from the terminal.
 
-    python -m scout.cli --request "Data Analyst in Bangalore" --out runs/clear
-    python -m scout.cli --request "Engineer in Texas" --answers answers.json --out runs/ambiguous
+    python -m scout.cli --request "Software Engineer, remote" --out runs/engineers
+    python -m scout.cli --request "Analyst" --answers samples/ambiguous_analyst_remote/answers.json --out runs/analyst
     python -m scout.cli --request "..." --interactive
+
+With Adzuna keys, the same commands take a city: "Data Analyst in Bangalore".
 
 The loop below is the whole point of the checkpointer: when the graph pauses, we read
 the questions, collect answers, and send them back with Command(resume=...). The graph

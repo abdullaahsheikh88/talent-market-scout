@@ -174,12 +174,14 @@ To try the optional plan-approval pause: `SCOUT_PLAN_APPROVAL=1 python -m scout.
 python -m pytest -q
 ```
 
-27 tests, no API key and no network. They use a stub model and a fake jobs tool to cover
+36 tests, no API key and no network. They use a stub model and a fake jobs tool to cover
 the parts that are easy to get wrong: a clear request skips the pause, an ambiguous one
 pauses and resumes with its state intact, too few postings broadens exactly twice, five
 postings split into batches merge into one skill count, a jobs API returning 429 still
 produces a brief, a batch whose skills cannot be parsed keeps the pay numbers, and a model
-that cannot write the brief at all gets a brief built from the numbers.
+that cannot write the brief at all gets a brief built from the numbers. The board adapters
+are tested against captured payloads, including a free-text salary parser that returns
+nothing rather than guessing.
 
 ## Design decisions
 
