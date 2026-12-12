@@ -11,6 +11,7 @@ from .skills import skill_counts
 
 TOP_EMPLOYERS = 5
 TOP_SKILLS = 15
+KEYLESS_BOARDS = {"remoteok", "remotive", "jobicy", "arbeitnow", "workingnomads"}
 
 
 def choose_currency(postings: list[Posting], requested: str) -> tuple[str, str | None]:
@@ -60,9 +61,11 @@ def build_stats(
     salary = salary_stats(postings, currency)
     skills: list[SkillStat] = skill_counts(per_posting_skills, len(postings))[:TOP_SKILLS]
 
+    adzuna_used = any(p.source.startswith("adzuna") for p in postings)
+    keyless_used = any(p.source in KEYLESS_BOARDS for p in postings)
     assumptions = [
         "Salary figures are annualised: hourly rates at 2,080 hours a year, daily rates at 260 days.",
-        "Adzuna's salary fields carry no period and no currency, so they are read as annual pay in the country's local currency; we never convert between currencies.",
+        "We never convert between currencies: the brief reports one currency and counts what it excluded.",
         "Skills are counted once per posting, after merging spelling variants such as Postgres and PostgreSQL.",
         "Only postings returned by the jobs API are counted; nothing is scraped from sites that forbid it.",
     ]
@@ -70,6 +73,16 @@ def build_stats(
         assumptions.append(
             f"Pay disclosure counts only pay the employer stated. The API had estimated pay for "
             f"{salary.excluded_predicted} postings and those are excluded from the disclosure share."
+        )
+    if adzuna_used:
+        assumptions.append(
+            "Adzuna sends no currency and no period, so its pay is read as annual in the country's local currency."
+        )
+    if keyless_used:
+        assumptions.append(
+            "The keyless boards (Remote OK, Remotive, Jobicy, Arbeitnow, Working Nomads) are remote-work "
+            "boards and state pay far less often; a posting that states none counts as undisclosed rather "
+            "than being estimated."
         )
     if currency_note:
         assumptions.append(currency_note)

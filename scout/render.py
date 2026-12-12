@@ -9,6 +9,15 @@ from __future__ import annotations
 from .schemas import MarketBrief
 
 CONFIDENCE_MARK = {"High": "**High**", "Medium": "Medium", "Low": "_Low_"}
+REMOTE_WORDS = {"remote", "worldwide", "anywhere", "any", "global", "any location"}
+
+
+def where_phrase(location: str) -> str:
+    """A place reads "in Bangalore"; a remote market reads "(remote)"."""
+    cleaned = (location or "").strip()
+    if cleaned.lower() in REMOTE_WORDS:
+        return "(remote)"
+    return f"in {cleaned}" if cleaned else ""
 OUTLOOK_LINE = {
     "Favourable": "Favourable",
     "Competitive": "Competitive",
@@ -25,7 +34,7 @@ def _money(value: float | None, currency: str) -> str:
 def render_brief(brief: MarketBrief) -> str:
     notes = brief.run_notes
     lines: list[str] = []
-    lines.append(f"# Talent market brief: {brief.role} in {brief.location}")
+    lines.append(f"# Talent market brief: {brief.role} {where_phrase(brief.location)}")
     lines.append("")
     lines.append(f"_Generated {brief.generated_at} from {notes.postings_analysed} live postings._")
     lines.append("")

@@ -62,3 +62,11 @@ def test_estimated_pay_is_not_counted_as_disclosed():
     assert stats.disclosed == 1
     assert stats.excluded_predicted == 1
     assert stats.disclosure_share == 0.5
+
+
+def test_remote_markets_render_as_remote_not_as_a_place():
+    from scout.render import where_phrase
+
+    assert where_phrase("Bangalore") == "in Bangalore"
+    assert where_phrase("Remote") == "(remote)"
+    assert where_phrase("") == ""

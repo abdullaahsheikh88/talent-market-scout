@@ -133,6 +133,8 @@ def test_clear_request_skips_the_pause_and_produces_a_brief():
     assert state["stats"]["relevant_postings"] == 2
     assert state["stats"]["salary"]["median"] == 900000
     assert state["brief_markdown"].startswith("# Talent market brief: Data Analyst in Bangalore")
+    assert any("state pay" in warning for warning in state["brief"]["run_notes"]["warnings"]), \
+        "a two-posting sample must say out loud that the band rests on almost nothing"
 
 
 def test_ambiguous_request_pauses_then_resumes_from_the_same_point():

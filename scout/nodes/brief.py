@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 from ..confidence import confidence_for, confidence_reason, reconcile_insights, suggested_outlook
 from ..llm import ChatModel, LLMError
-from ..render import render_brief
+from ..render import render_brief, where_phrase
 from ..schemas import (
     BriefBody,
     HiringRequest,
@@ -55,6 +55,7 @@ Rules:
 """
 
 SAMPLE_TITLES = 8
+MIN_DISCLOSED_FOR_BAND = 5
 
 
 def _money(value: float | None, currency: str) -> str:
@@ -131,7 +132,7 @@ def _fallback_body(stats: MarketStats, request: HiringRequest, outlook: str, rea
         else "no usable pay data in this sample; ask candidates for their expectation"
     )
     summary = (
-        f"{stats.relevant_postings} postings for {request.role_title} in {request.location} were "
+        f"{stats.relevant_postings} postings for {request.role_title} {where_phrase(request.location)} were "
         f"collected over the last {stats.window_days} days, from {len(stats.top_employers)} named "
         f"employers. {salary.disclosed} of them state pay. The market reads as {outlook.lower()} "
         f"on the evidence available."
@@ -186,6 +187,11 @@ def write_brief(llm: ChatModel):
             warnings.append(
                 f"outlook '{body.hiring_outlook}' differs from the rule's '{outlook}' "
                 f"({outlook_reason}); the model's reason was kept"
+            )
+        if stats.salary.disclosed < MIN_DISCLOSED_FOR_BAND:
+            warnings.append(
+                f"only {stats.salary.disclosed} of {stats.salary.total} postings state pay, "
+                f"below the {MIN_DISCLOSED_FOR_BAND} needed for a salary band to mean much"
             )
         warnings.extend(model_errors)
         warnings.extend(state.get("model_errors", []))
