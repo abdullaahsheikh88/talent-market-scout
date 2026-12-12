@@ -152,11 +152,12 @@ To try the optional plan-approval pause: `SCOUT_PLAN_APPROVAL=1 python -m scout.
 python -m pytest -q
 ```
 
-21 tests, no API key and no network. They use a stub model and a fake jobs tool to cover
+27 tests, no API key and no network. They use a stub model and a fake jobs tool to cover
 the parts that are easy to get wrong: a clear request skips the pause, an ambiguous one
 pauses and resumes with its state intact, too few postings broadens exactly twice, five
-postings split into batches merge into one skill count, and a jobs API returning 429 still
-produces a brief instead of a crash.
+postings split into batches merge into one skill count, a jobs API returning 429 still
+produces a brief, a batch whose skills cannot be parsed keeps the pay numbers, and a model
+that cannot write the brief at all gets a brief built from the numbers.
 
 ## Design decisions
 
@@ -176,6 +177,9 @@ produces a brief instead of a crash.
 - **Broadening is a code path, not a prompt.** The first retry widens dates and strips
   seniority words from the titles; the second drops the city filter and searches the
   country. Both are logged.
+- **Degrade, do not crash.** A batch the model cannot parse costs the skills section, not
+  the run. A model that cannot write the brief at all gets one assembled from the numbers,
+  and the run notes say which happened.
 
 ## Known limitations
 

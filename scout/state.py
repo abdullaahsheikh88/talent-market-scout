@@ -31,6 +31,7 @@ class ScoutState(TypedDict, total=False):
     postings: list[dict]
     fetch_attempts: int
     api_errors: Annotated[list[str], operator.add]
+    model_errors: Annotated[list[str], operator.add]
 
     # analysis
     batch: list[dict]

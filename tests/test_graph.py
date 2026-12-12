@@ -240,3 +240,56 @@ def test_a_failing_jobs_api_still_produces_a_brief():
     assert state["stats"]["relevant_postings"] == 0
     assert any("429" in error for error in state["brief"]["run_notes"]["api_errors"])
     assert state["brief"]["summary"]
+
+
+def test_a_model_that_cannot_write_the_brief_still_produces_one():
+    class BrokenBrief(StubChat):
+        def structured(self, schema, system, user, retries=2):
+            if schema.__name__ == "BriefBody":
+                from scout.llm import LLMError
+
+                raise LLMError("malformed JSON twice")
+            return super().structured(schema, system, user, retries)
+
+    stub = BrokenBrief(
+        answers={
+            "HiringRequest": {"role_title": "Data Analyst", "location": "Bangalore", "country_code": "in", "currency": "INR"},
+            "ClarityCheck": {"is_clear": True, "questions": []},
+            "SearchPlan": {"title_variants": ["data analyst"], "location": "Bangalore", "country_code": "in"},
+            "BatchExtraction": lambda prompt: {"postings": [{"posting_id": item["posting_id"], "skills": ["Python", "SQL"]} for item in json.loads(prompt)]},
+        },
+        tool_script=[tool_call(), AIMessage(content="", tool_calls=[])],
+    )
+    _, _, state = run_graph(stub, fake_tool([posting("1"), posting("2")]), settings(target_postings=1), "Data Analyst in Bangalore")
+
+    brief = state["brief"]
+    assert brief["insights"], "the fallback brief must still carry the numbers"
+    assert brief["recommendations"]["salary_band"].startswith("INR")
+    assert any("numbers alone" in warning for warning in brief["run_notes"]["warnings"])
+    assert brief["summary"].startswith("2 postings for Data Analyst in Bangalore")
+
+
+def test_a_batch_that_fails_to_extract_skills_does_not_lose_the_pay_numbers():
+    class BrokenSkills(StubChat):
+        def structured(self, schema, system, user, retries=2):
+            if schema.__name__ == "BatchExtraction":
+                from scout.llm import LLMError
+
+                raise LLMError("unparseable batch")
+            return super().structured(schema, system, user, retries)
+
+    stub = BrokenSkills(
+        answers={
+            "HiringRequest": {"role_title": "Data Analyst", "location": "Bangalore", "country_code": "in", "currency": "INR"},
+            "ClarityCheck": {"is_clear": True, "questions": []},
+            "SearchPlan": {"title_variants": ["data analyst"], "location": "Bangalore", "country_code": "in"},
+            "BriefBody": brief_body(2),
+        },
+        tool_script=[tool_call(), AIMessage(content="", tool_calls=[])],
+    )
+    _, _, state = run_graph(stub, fake_tool([posting("1"), posting("2")]), settings(target_postings=1), "Data Analyst in Bangalore")
+
+    assert state["stats"]["relevant_postings"] == 2
+    assert state["stats"]["salary"]["median"] == 900000
+    assert state["stats"]["skills"] == []
+    assert any("skill extraction failed" in warning for warning in state["brief"]["run_notes"]["warnings"])

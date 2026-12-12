@@ -3,6 +3,9 @@
 The model writes prose and judgement. It does not get to invent a number: it is handed
 the computed stats, told those are the only numbers it may use, and its insights are
 then checked against the confidence thresholds before the brief is finalised.
+
+If the model cannot produce a valid brief at all, we do not crash and we do not ship an
+empty page: `_fallback_body` builds one from the numbers alone, and the run notes say so.
 """
 
 from __future__ import annotations
@@ -10,14 +13,16 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from ..confidence import reconcile_insights, suggested_outlook
-from ..llm import ChatModel
+from ..confidence import confidence_for, confidence_reason, reconcile_insights, suggested_outlook
+from ..llm import ChatModel, LLMError
 from ..render import render_brief
 from ..schemas import (
     BriefBody,
     HiringRequest,
+    Insight,
     MarketBrief,
     MarketStats,
+    Recommendations,
     RunNotes,
     SearchPlan,
 )
@@ -52,6 +57,10 @@ Rules:
 SAMPLE_TITLES = 8
 
 
+def _money(value: float | None, currency: str) -> str:
+    return "n/a" if value is None else f"{currency} {value:,.0f}"
+
+
 def _answers_as_lines(answers: dict) -> list[str]:
     lines: list[str] = []
     for key, value in answers.items():
@@ -59,6 +68,85 @@ def _answers_as_lines(answers: dict) -> list[str]:
             value = "; ".join(str(item) for item in value)
         lines.append(f"{key}: {value}")
     return lines
+
+
+def _fallback_body(stats: MarketStats, request: HiringRequest, outlook: str, reason: str) -> BriefBody:
+    """A brief built from the numbers alone, for when the model cannot write one."""
+    salary = stats.salary
+    currency = salary.currency
+    insights: list[Insight] = [
+        Insight(
+            claim=f"{stats.relevant_postings} relevant postings appeared in the last {stats.window_days} days",
+            confidence=confidence_for(stats.relevant_postings),
+            evidence_count=stats.relevant_postings,
+            basis=confidence_reason(stats.relevant_postings, confidence_for(stats.relevant_postings)),
+        )
+    ]
+    if salary.median is not None:
+        insights.append(
+            Insight(
+                claim=(
+                    f"Stated pay runs from {_money(salary.p25, currency)} to {_money(salary.p75, currency)} "
+                    f"a year, with a median of {_money(salary.median, currency)}"
+                ),
+                confidence=confidence_for(salary.disclosed),
+                evidence_count=salary.disclosed,
+                basis=f"{salary.disclosed} of {salary.total} postings stated pay",
+            )
+        )
+    insights.append(
+        Insight(
+            claim=f"{salary.disclosure_share:.0%} of postings state a salary at all",
+            confidence=confidence_for(stats.relevant_postings),
+            evidence_count=stats.relevant_postings,
+            basis="counted across the whole sample; estimated pay is not counted as stated",
+        )
+    )
+    if stats.top_employers:
+        top = stats.top_employers[0]
+        insights.append(
+            Insight(
+                claim=f"{top.company} is the most frequent employer, with {top.count} postings",
+                confidence=confidence_for(top.count),
+                evidence_count=top.count,
+                basis=f"{top.count} postings carry that employer's name",
+            )
+        )
+    if stats.skills:
+        top = stats.skills[:3]
+        insights.append(
+            Insight(
+                claim="The most requested skills are "
+                + ", ".join(f"{item.skill} ({item.count} postings)" for item in top),
+                confidence=confidence_for(top[0].count),
+                evidence_count=top[0].count,
+                basis="counted once per posting, spelling variants merged",
+            )
+        )
+
+    band = (
+        f"{_money(salary.p25, currency)} to {_money(salary.p75, currency)} per year, "
+        f"median {_money(salary.median, currency)}"
+        if salary.median is not None
+        else "no usable pay data in this sample; ask candidates for their expectation"
+    )
+    summary = (
+        f"{stats.relevant_postings} postings for {request.role_title} in {request.location} were "
+        f"collected over the last {stats.window_days} days, from {len(stats.top_employers)} named "
+        f"employers. {salary.disclosed} of them state pay. The market reads as {outlook.lower()} "
+        f"on the evidence available."
+    )
+    return BriefBody(
+        summary=summary,
+        insights=insights,
+        recommendations=Recommendations(
+            job_title=request.role_title,
+            salary_band=band,
+            top_skills=[item.skill for item in stats.skills[:5]],
+        ),
+        hiring_outlook=outlook,
+        outlook_reason=reason,
+    )
 
 
 def write_brief(llm: ChatModel):
@@ -81,7 +169,15 @@ def write_brief(llm: ChatModel):
             },
             indent=2,
         )
-        body = llm.structured(BriefBody, BRIEF_SYSTEM, prompt)
+
+        model_errors: list[str] = []
+        try:
+            body = llm.structured(BriefBody, BRIEF_SYSTEM, prompt)
+        except LLMError as exc:
+            body = _fallback_body(stats, request, outlook, outlook_reason)
+            model_errors.append(
+                f"the model could not write the brief ({exc}); this one was built from the numbers alone"
+            )
 
         insights, warnings = reconcile_insights(body.insights, stats)
         if not insights:
@@ -91,6 +187,8 @@ def write_brief(llm: ChatModel):
                 f"outlook '{body.hiring_outlook}' differs from the rule's '{outlook}' "
                 f"({outlook_reason}); the model's reason was kept"
             )
+        warnings.extend(model_errors)
+        warnings.extend(state.get("model_errors", []))
 
         notes = RunNotes(
             questions_asked=[q.get("question", "") for q in state.get("questions", [])],

@@ -12,7 +12,7 @@ import json
 from langgraph.types import Send
 
 from ..config import Settings
-from ..llm import ChatModel
+from ..llm import ChatModel, LLMError
 from ..schemas import BatchExtraction, HiringRequest, Posting, SearchPlan
 from ..stats import build_stats
 
@@ -48,7 +48,15 @@ def extract_batch(llm: ChatModel):
             {"posting_id": p.id, "title": p.title, "company": p.company, "description": p.description}
             for p in batch
         ]
-        extraction = llm.structured(BatchExtraction, SKILLS_SYSTEM, json.dumps(payload))
+        try:
+            extraction = llm.structured(BatchExtraction, SKILLS_SYSTEM, json.dumps(payload))
+        except LLMError as exc:
+            # One unreadable batch must not sink the run: the pay and volume numbers do
+            # not depend on it, and the brief will say the skill analysis is incomplete.
+            return {
+                "batch_extractions": [],
+                "model_errors": [f"skill extraction failed on a batch of {len(batch)} postings: {exc}"],
+            }
         valid = {p.id for p in batch}
         cleaned = [item.model_dump() for item in extraction.postings if item.posting_id in valid]
         return {"batch_extractions": [{"postings": cleaned}]}
