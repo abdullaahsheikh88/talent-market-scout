@@ -15,17 +15,17 @@ postings, and the agent saying plainly when the evidence is thin.
 $ python -m scout.cli --request "Data Analyst in Bangalore" --out runs/bangalore
 
 # Talent market brief: Data Analyst in Bangalore
-_Generated 2026-12-12T06:31:00+00:00 from 61 live postings._
+_Generated 2026-12-12T06:31:00+00:00 from 38 live postings._
 
 ## Summary
 ...
 ## Insights
-- 61 relevant postings in 30 days, median 12 days old. (High, 61 postings. ...)
+- 38 relevant postings in 30 days, median 9 days old. (Medium, 38 postings. ...)
 ## Recommendations
 - Job title: Data Analyst
 - Salary band: INR 900,000 - 1,400,000 per year, median 1,100,000
 ## Hiring outlook
-**Competitive**. 61 postings with pay clustering within 22% of the median, ...
+**Competitive**. 38 postings with pay clustering within 22% of the median, ...
 ```
 
 Two runs are checked in under `samples/`, each with the brief in JSON and Markdown, the
@@ -151,13 +151,16 @@ boards produced it.
 
 ```bash
 # a specific request that needs no clarification
+python -m scout.cli --request "Software Engineer, remote" --out runs/engineers
+
+# with an Adzuna key, the same command takes a city and a country
 python -m scout.cli --request "Data Analyst in Bangalore" --out runs/bangalore
 
 # an ambiguous one: answers come from a file, or use --interactive
-python -m scout.cli --request "Engineer in Texas" --answers samples/ambiguous_engineer_texas/answers.json --out runs/texas
+python -m scout.cli --request "Analyst" --answers samples/ambiguous_analyst_remote/answers.json --out runs/analyst
 
 # the same, answering at the prompt
-python -m scout.cli --request "Engineer in Texas" --interactive
+python -m scout.cli --request "Analyst" --interactive
 ```
 
 `--out` writes `brief.json`, `brief.md`, `stats.json`, `questions.md`, `postings.jsonl`
