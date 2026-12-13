@@ -71,7 +71,8 @@ separated from annual salaries, instead of annualising both into one median.
 ## How the sample runs were produced
 
 Both checked-in runs were executed against a free OpenAI-compatible endpoint (Pollinations,
-model `openai-fast`), not OpenAI, because no OpenAI key was available. Only `OPENAI_BASE_URL`
-and `OPENAI_MODEL` were set; no code under `scout/` differs. The endpoint allows one reply
+model `openai-fast`), not OpenAI, because no OpenAI key was available. Only `OPENAI_BASE_URL`,
+`OPENAI_MODEL` and `SCOUT_BATCH_SIZE` (lowered to 4, because the endpoint caps a prompt at about
+16,000 characters) were changed; no code under `scout/` differs. The endpoint allows one reply
 every 45 seconds, so the runs are paced, and under this model the intake check paused on both
 requests, including the specific one.

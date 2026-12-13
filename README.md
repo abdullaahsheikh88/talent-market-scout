@@ -32,7 +32,8 @@ Two runs are checked in under `samples/`, each with the brief in JSON and Markdo
 questions the agent asked, and the raw postings it worked from.
 Both checked-in runs were executed against a free OpenAI-compatible endpoint rather than
 OpenAI, because no OpenAI key was available when they were generated; `samples/README.md`
-says exactly what was changed (the endpoint and the model name) and what that means.
+says exactly what was changed (the endpoint, the model name and the extraction batch size) and what
+that means.
 
 ## The graph
 

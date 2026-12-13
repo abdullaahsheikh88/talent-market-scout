@@ -17,10 +17,12 @@ available when the samples were generated. Nothing else changed. `OPENAI_BASE_UR
 `OPENAI_MODEL` were set and no file under `scout/` differs from the repository. Every step,
 every tool call and every number in these folders came from that run.
 
-Three things follow, stated plainly:
+Four things follow, stated plainly:
 
 - These are not OpenAI runs. A run against `gpt-4o-mini` will read differently, and may be better.
-- The free endpoint allows one reply every 45 seconds, so the runs are paced. Nothing else about them was altered.
+- The free endpoint allows one reply every 45 seconds, so the runs are paced. It also caps a prompt at
+  about 16,000 characters, so `SCOUT_BATCH_SIZE` was lowered to 4 for these runs (default 20). That
+  changes how many postings go into one extraction call, not what is extracted.
 - Under this model the intake clarity check paused on both requests, including the specific one. Each run was resumed with answers that restate the request itself (`answers.json` in each folder). The original run of the specific request against `gpt-4o-mini` went straight through, so read the pause there as this model being cautious, not as the graph needing it.
 
 The analyst run returned 3 relevant postings, all from one employer: the keyless boards are
