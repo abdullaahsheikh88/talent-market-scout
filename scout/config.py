@@ -44,8 +44,8 @@ class Settings:
             )
         return cls(
             openai_api_key=os.environ["OPENAI_API_KEY"],
-            adzuna_app_id=os.environ["ADZUNA_APP_ID"],
-            adzuna_app_key=os.environ["ADZUNA_APP_KEY"],
+            adzuna_app_id=os.getenv("ADZUNA_APP_ID", ""),
+            adzuna_app_key=os.getenv("ADZUNA_APP_KEY", ""),
             model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
             jobs_source=os.getenv("SCOUT_JOBS_SOURCE", "auto").lower(),
             default_country=os.getenv("SCOUT_DEFAULT_COUNTRY", "us").lower(),
