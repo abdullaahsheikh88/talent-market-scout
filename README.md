@@ -30,6 +30,9 @@ _Generated 2026-12-12T06:31:00+00:00 from 38 live postings._
 
 Two runs are checked in under `samples/`, each with the brief in JSON and Markdown, the
 questions the agent asked, and the raw postings it worked from.
+Both checked-in runs were executed against a free OpenAI-compatible endpoint rather than
+OpenAI, because no OpenAI key was available when they were generated; `samples/README.md`
+says exactly what was changed (the endpoint and the model name) and what that means.
 
 ## The graph
 

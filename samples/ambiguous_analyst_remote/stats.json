@@ -1,0 +1,55 @@
+{
+  "total_postings": 3,
+  "relevant_postings": 3,
+  "window_days": 120,
+  "newest_posting": "2026-12-09T13:15:52-05:00",
+  "median_age_days": 3.5,
+  "top_employers": [
+    {
+      "company": "Peroptyx",
+      "count": 3
+    }
+  ],
+  "salary": {
+    "currency": "",
+    "period": "year",
+    "disclosed": 0,
+    "total": 3,
+    "disclosure_share": 0.0,
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "excluded_other_currency": 0,
+    "excluded_unparsed": 3,
+    "excluded_predicted": 0
+  },
+  "skills": [
+    {
+      "skill": "Research",
+      "count": 3,
+      "share": 1.0
+    },
+    {
+      "skill": "English",
+      "count": 2,
+      "share": 0.667
+    },
+    {
+      "skill": "Italian",
+      "count": 1,
+      "share": 0.333
+    },
+    {
+      "skill": "Japanese",
+      "count": 1,
+      "share": 0.333
+    }
+  ],
+  "assumptions": [
+    "Salary figures are annualised: hourly rates at 2,080 hours a year, daily rates at 260 days.",
+    "We never convert between currencies: the brief reports one currency and counts what it excluded.",
+    "Skills are counted once per posting, after merging spelling variants such as Postgres and PostgreSQL.",
+    "Only postings returned by the jobs API are counted; nothing is scraped from sites that forbid it.",
+    "The keyless boards (Remote OK, Remotive, Jobicy, Arbeitnow, Working Nomads) are remote-work boards and state pay far less often; a posting that states none counts as undisclosed rather than being estimated."
+  ]
+}

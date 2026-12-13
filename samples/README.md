@@ -6,8 +6,26 @@ run log.
 
 | Folder | Request | What it shows |
 | --- | --- | --- |
-| `clear_software_engineer_remote/` | "Software Engineer, remote" | A specific request goes straight through: no clarifying pause, a plan with several title variants, a brief. |
+| `clear_software_engineer_remote/` | "Software Engineer, remote" | A specific request becomes a plan with several title variants, then a brief. Under the endpoint used here the intake check paused once; `answers.json` restates the request, so the search is the same one. |
 | `ambiguous_analyst_remote/` | "Analyst" | The pause: the agent asks which kind of analyst and where, then resumes with the answers in `answers.json` and searches. |
+
+## How these runs were produced, and what that means
+
+Both runs were executed against a free OpenAI-compatible endpoint, not OpenAI: Pollinations
+(`https://text.pollinations.ai/openai`, model `openai-fast`), because no OpenAI API key was
+available when the samples were generated. Nothing else changed. `OPENAI_BASE_URL` and
+`OPENAI_MODEL` were set and no file under `scout/` differs from the repository. Every step,
+every tool call and every number in these folders came from that run.
+
+Three things follow, stated plainly:
+
+- These are not OpenAI runs. A run against `gpt-4o-mini` will read differently, and may be better.
+- The free endpoint allows one reply every 45 seconds, so the runs are paced. Nothing else about them was altered.
+- Under this model the intake clarity check paused on both requests, including the specific one. Each run was resumed with answers that restate the request itself (`answers.json` in each folder). The original run of the specific request against `gpt-4o-mini` went straight through, so read the pause there as this model being cautious, not as the graph needing it.
+
+The analyst run returned 3 relevant postings, all from one employer: the keyless boards are
+thin for that role at the moment, and the brief says so and lowers its confidence tags rather
+than padding the sample.
 
 ## Why these requests, and not the brief's own examples
 

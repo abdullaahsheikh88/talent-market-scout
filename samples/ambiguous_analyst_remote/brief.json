@@ -1,0 +1,73 @@
+{
+  "role": "Data Analyst",
+  "location": "Remote",
+  "generated_at": "2026-12-13T06:30:22+00:00",
+  "summary": "The search found 3 relevant remote Data Analyst postings in the 120-day window, all from Peroptyx. The newest was posted on December 9, 2026, and the median posting age was 3.5 days.",
+  "insights": [
+    {
+      "claim": "There were 3 relevant postings in the 120-day window; the newest was posted December 9, 2026, and median posting age was 3.5 days.",
+      "confidence": "Low",
+      "evidence_count": 3,
+      "basis": "Based on the full sample and recorded posting dates."
+    },
+    {
+      "claim": "All 3 postings were from Peroptyx.",
+      "confidence": "Low",
+      "evidence_count": 3,
+      "basis": "The employer count covers the full sample."
+    },
+    {
+      "claim": "None of the 3 postings stated usable annual pay, so the sample provides no disclosed salary range.",
+      "confidence": "Low",
+      "evidence_count": 3,
+      "basis": "No postings had parsed disclosed pay."
+    },
+    {
+      "claim": "Research appeared in all 3 postings; English appeared in 2, while Italian and Japanese each appeared in 1.",
+      "confidence": "Low",
+      "evidence_count": 3,
+      "basis": "Skill counts cover the full sample."
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst (No Experience Required) - Japanese and English",
+    "salary_band": "No usable pay data; ask candidates and employers for disclosed annual ranges.",
+    "top_skills": [
+      "Research",
+      "English",
+      "Italian",
+      "Japanese"
+    ]
+  },
+  "hiring_outlook": "Favourable",
+  "outlook_reason": "The 3 relevant postings in the 120-day window indicate thin demand in this search sample.",
+  "run_notes": {
+    "questions_asked": [
+      "What kind of analyst role do you mean?",
+      "What city should I search in?"
+    ],
+    "answers_given": [
+      "role_title: data analyst",
+      "location: Remote"
+    ],
+    "postings_fetched": 3,
+    "postings_analysed": 3,
+    "search_attempts": 3,
+    "broadened": true,
+    "api_errors": [],
+    "assumptions": [
+      "Salary figures are annualised: hourly rates at 2,080 hours a year, daily rates at 260 days.",
+      "We never convert between currencies: the brief reports one currency and counts what it excluded.",
+      "Skills are counted once per posting, after merging spelling variants such as Postgres and PostgreSQL.",
+      "Only postings returned by the jobs API are counted; nothing is scraped from sites that forbid it.",
+      "The keyless boards (Remote OK, Remotive, Jobicy, Arbeitnow, Working Nomads) are remote-work boards and state pay far less often; a posting that states none counts as undisclosed rather than being estimated."
+    ],
+    "warnings": [
+      "Confidence on 'There were 3 relevant postings in the 120-day window; the ne...' changed from High to Low by the threshold rule",
+      "Confidence on 'All 3 postings were from Peroptyx....' changed from High to Low by the threshold rule",
+      "Confidence on 'None of the 3 postings stated usable annual pay, so the samp...' changed from High to Low by the threshold rule",
+      "Confidence on 'Research appeared in all 3 postings; English appeared in 2, ...' changed from High to Low by the threshold rule",
+      "only 0 of 3 postings state pay, below the 5 needed for a salary band to mean much"
+    ]
+  }
+}
