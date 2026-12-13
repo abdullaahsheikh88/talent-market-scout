@@ -25,6 +25,10 @@ Four things follow, stated plainly:
   changes how many postings go into one extraction call, not what is extracted.
 - Under this model the intake clarity check paused on both requests, including the specific one. Each run was resumed with answers that restate the request itself (`answers.json` in each folder). The original run of the specific request against `gpt-4o-mini` went straight through, so read the pause there as this model being cautious, not as the graph needing it.
 
+One more artefact of the substitute model: in the software-engineer run it phrased its one
+clarifying question in Swedish (`questions.md` in that folder). The answer supplied was
+"Remote", and the brief itself is in English.
+
 The analyst run returned 3 relevant postings, all from one employer: the keyless boards are
 thin for that role at the moment, and the brief says so and lowers its confidence tags rather
 than padding the sample.
