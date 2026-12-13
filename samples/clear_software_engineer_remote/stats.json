@@ -1,0 +1,127 @@
+{
+  "total_postings": 28,
+  "relevant_postings": 28,
+  "window_days": 30,
+  "newest_posting": "2026-12-13T03:55:23+00:00",
+  "median_age_days": 0.5,
+  "top_employers": [
+    {
+      "company": "mozilla",
+      "count": 4
+    },
+    {
+      "company": "Elastic",
+      "count": 3
+    },
+    {
+      "company": "Nebius",
+      "count": 3
+    },
+    {
+      "company": "Nearform",
+      "count": 2
+    },
+    {
+      "company": "Xdesign",
+      "count": 2
+    }
+  ],
+  "salary": {
+    "currency": "USD",
+    "period": "year",
+    "disclosed": 2,
+    "total": 28,
+    "disclosure_share": 0.071,
+    "median": 197487.5,
+    "p25": 167493.75,
+    "p75": 227481.25,
+    "excluded_other_currency": 0,
+    "excluded_unparsed": 26,
+    "excluded_predicted": 0
+  },
+  "skills": [
+    {
+      "skill": "Software Engineering",
+      "count": 4,
+      "share": 0.143
+    },
+    {
+      "skill": "Apache Lucene",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Browser-engine development",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Code review",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Distributed Systems",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Elasticsearch",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Gecko mochitests",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Software Development",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": "Stakeholder Management",
+      "count": 2,
+      "share": 0.071
+    },
+    {
+      "skill": ".NET",
+      "count": 1,
+      "share": 0.036
+    },
+    {
+      "skill": "AI agents",
+      "count": 1,
+      "share": 0.036
+    },
+    {
+      "skill": "AI-Powered Engineering",
+      "count": 1,
+      "share": 0.036
+    },
+    {
+      "skill": "API development",
+      "count": 1,
+      "share": 0.036
+    },
+    {
+      "skill": "AWS",
+      "count": 1,
+      "share": 0.036
+    },
+    {
+      "skill": "Artificial Intelligence",
+      "count": 1,
+      "share": 0.036
+    }
+  ],
+  "assumptions": [
+    "Salary figures are annualised: hourly rates at 2,080 hours a year, daily rates at 260 days.",
+    "We never convert between currencies: the brief reports one currency and counts what it excluded.",
+    "Skills are counted once per posting, after merging spelling variants such as Postgres and PostgreSQL.",
+    "Only postings returned by the jobs API are counted; nothing is scraped from sites that forbid it.",
+    "The keyless boards (Remote OK, Remotive, Jobicy, Arbeitnow, Working Nomads) are remote-work boards and state pay far less often; a posting that states none counts as undisclosed rather than being estimated.",
+    "Requested  but 4 of 5 postings disclose USD, so the brief reports USD"
+  ]
+}
